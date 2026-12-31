@@ -5,6 +5,30 @@ Beta testers: check the version shown in the top-left of NeonLux (or in Windows 
 
 ---
 
+## [0.9.7] — 2026-12-30
+
+### Fixed
+- **SMBus RGB RAM Not Updating With Theme Swaps (`ServiceRamDriver` Startup Race):** Stopped the cooling thread from firing an unnecessary `HwRequest::Rescan` on initial GUI launch (which cleared `NeonLuxHwSvc`'s RAM drivers and raced against `ServiceRamDriver::probe()`, causing the GUI to drop RAM RGB until a manual rescan).
+- **Automatic RAM Driver Re-Attach & Full-Palette Sync:** Added 5-second background auto-attach for `ServiceRamDriver` in the RGB engine if `NeonLuxHwSvc` starts or restarts after the GUI, evenly downsampled the full active LED strip across all RAM LEDs so DIMMs display the entire theme gradient (not just the first slice), aligned SMBus frame pacing (`45 ms` internal guard vs `65 ms` client rate) to prevent dropped frames, and surfaced SMBus write errors cleanly instead of swallowing them.
+
+---
+
+## [0.9.6] — 2026-12-30
+
+### Fixed
+- **RGB Color Accuracy (Perceptual LED Gamma 2.2 Correction):** Added sRGB-to-linear LED gamma (`γ = 2.2`) conversion on hardware output while keeping the in-app strip preview in sRGB. Physical ARGB/RAM LEDs now render deep true reds, fiery oranges, vivid hot pinks, and crisp seafoam-turquoise instead of washing out into pink, yellow, or pastel white.
+- **Eliminated White/Off-Color Washout from Drifting Objects:** Replaced additive clipping (`add_clamped`) in the Stars/Comets/Fireflies/Sparks/Rain overlay with clean alpha-over blending (`blend_overlay`) and tighter footprints so drifting effects accent your palette instead of blending opposite hues into white, pink, or random extra colors.
+- **Cleaner Palette Color Fidelity Across All Themes:** Added pure-stop dwell + cubic smoothstep easing to `sample_palette()`, fixed `Aurora` and `CyberPulse` so they animate strictly within the chosen palette stops without muddying opposite colors together, and retuned **Solar Flare** (vibrant crimson/orange/gold flames with golden comets instead of dim breathing + white comets), **Miami Vice** (distinct seafoam-turquoise `[0, 235, 195]` + electric hot pink `[255, 16, 130]` bands), **Night City Pulse**, and **Magma** so hardware output matches the in-app swatches.
+
+---
+
+## [0.9.5] — 2026-12-30
+
+### Fixed
+- **Built-In RGB Themes No Longer Override App UI Mode (e.g. Arctic Frost -> Light Mode):** Cleared forced `app_theme` overrides from all built-in lighting themes (including **Arctic Frost**, which previously forced NeonLux into Light Mode) and defaulted the **Themes** tab's `App UI Theme` apply scope to unchecked so switching RGB themes always preserves your chosen app appearance (`Light / Dark / System / NeonLux`) unless you explicitly opt in for a custom `.nlux` pack.
+
+---
+
 ## [0.9.4] — 2026-12-30
 
 ### Fixed
