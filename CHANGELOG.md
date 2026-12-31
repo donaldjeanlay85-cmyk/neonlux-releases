@@ -1,0 +1,72 @@
+# NeonLux Changelog
+
+All notable updates, bug fixes, and stability improvements for **NeonLux** are documented here.
+Beta testers: check the version shown in the top-left of NeonLux (or in Windows **Apps & Features**) against the latest release below before reporting an issue.
+
+---
+
+## [0.9.4] — 2026-12-30
+
+### Fixed
+- **GUI Memory & Handle Spike During File Browsing:** Fixed an issue caught during long-running soak testing where opening file or folder pickers could cause `NeonLux.exe` private memory and handle counts to spike permanently (`124 MB -> 709 MB`, `658 -> 2,424` handles). All native file/folder dialogs now execute in an isolated short-lived helper process (`--pick-dialog`) so Windows Explorer Shell extensions, OneDrive overlays, and media thumbnailers unload 100% the instant a dialog closes.
+- **Unbounded LCD Video/GIF Memory Growth:** Capped decoded LCD frame caching strictly to **48 MB** per resolution (e.g., max 52 RGBA frames at `640×480`, down from 180 frames / `166 MB`), switched GIF loading to frame-by-frame streaming instead of buffering every full-resolution frame simultaneously, reclaimed freed buffer capacity on media switch (`shrink_to_fit`), and released `mfplat`/`mfreadwrite` handles cleanly after Media Foundation decoding.
+- **Version Tracking Drift:** Unified all version surfaces (`Cargo.toml` -> Windows PE `FileVersion`/`ProductVersion`, UI header, `Apps & Features`, `--probe`, `NeonLuxHwSvc`, and installer filename `NeonLux-Setup-<version>-x64.exe`) from a single source of truth so testers can immediately tell when a newer build is available.
+
+### Performance
+- Active GUI private memory measured at **`175.0 MB`** (down from `188.9 MB` baseline); `NeonLuxHwSvc` steady at **`8.5 MB`** private memory and `0.83 ms` P50 IPC telemetry latency.
+
+---
+
+## [0.9.3] — 2026-12-30
+
+### Added
+- **5 New Built-In RGB Themes:**
+  - **Miami Vice** (electric turquoise, hot pink, and dark contrast)
+  - **Magma** (layered molten reds and deep obsidian veining)
+  - **Deep Space Nebula**
+  - **Event Horizon**
+  - **Supernova**
+
+### Fixed
+- **CPU Load Stuck at 100%:** Replaced broken single-sample CPU calculation with native Win32 `GetSystemTimes` delta sampling so CPU utilization updates accurately in the top bar and LCD HUD.
+- **RAM Readout Format:** Switched the RAM display from raw MB to system memory percentage (`RAM XX%`) via native `GlobalMemoryStatusEx`.
+- **Themes Tab vs. Lighting Tab Priority:** Applying a theme from the **Themes** tab now automatically takes lighting priority without needing to manually trigger Blackout in the **Lighting** tab first; editing controls in **Lighting** cleanly hands priority back. Built-in themes also preserve your active LCD video/GIF while updating the HUD accent color.
+- **Fan Curves & AIO Pump Safety:**
+  - Protected dedicated AIO **`Pump / OPT`** headers on BIOS Auto during normal fan curves so curves never throttle liquid cooler pumps while case/radiator fans ramp responsively.
+  - Added Windows `PERFBOOSTMODE = 0` management to the **Thermal Guard** power controller to smooth processor boost heat spikes cleanly without killing overall responsiveness.
+
+---
+
+## [0.9.2] — 2026-12-30
+
+### Fixed
+- **Periodic Monitor Blinking / 1-Second Blackout:** Eliminated the 4-second background `dxva2.dll` DDC/CI I2C probe loop (which could trigger brief signal blanking on some display/receiver pairs) by switching display hot-plug detection to a pure in-memory topology signature and making gamma/DDC restores strictly idempotent.
+- **Rounded Tab Selection & Hover Highlights:** Upgraded the top navigation pills (`Devices`, `Themes`, `Lighting`, `LCD Studio`, etc.) to a true convex rounded-pill GPU mesh so active gradients and hover highlights match the rounded button corners cleanly.
+- **Legacy Beta Upgrade Cleanup:** Installer now automatically removes older Inno Setup beta entries (`unins000.exe`) when upgrading so **Apps & Features** never shows duplicate NeonLux entries.
+
+---
+
+## [0.9.1] — 2026-12-30
+
+### Changed
+- **Commercial-Free Standalone Installer (NSIS 3.13):** Migrated packaging to a compact `~6.0 MB` self-contained NSIS installer under **Art of Style Marketing LLC** with automatic silent Microsoft-signed PawnIO installation, external LGPL-2.1 `modules\`, `sc.exe failure` service crash recovery, unelevated launch, and clean uninstallation.
+- **UI Modularization:** Split the interface cleanly into dedicated per-tab modules (`src/ui/tabs/*.rs`) for long-term maintainability with zero behavioral regressions.
+
+---
+
+## [0.9.0] — 2026-12-30 (Initial Public Beta)
+
+### Added
+- **Privilege-Separated Architecture:** Unelevated GUI (`NeonLux.exe`, zero UAC prompts, native Windows Explorer drag-and-drop) paired with narrow local-only `NeonLuxHwSvc` Windows Service (`\\.\pipe\NeonLuxHwSvc_v1`, SDDL interactive-user-only, `PIPE_REJECT_REMOTE_CLIENTS`, overlapped multi-worker IPC).
+- **Hardware Safety Watchdog:** Independent 2-second service watchdog with 15-second GUI heartbeat expiration -> automatic BIOS Auto fan restoration (physically verified on `ITE IT8689E`), plus unit-tested 88°C emergency override and 3-miss sensor-failure fallback.
+- **Cross-Vendor RGB & LCD Engine:** Gigabyte RGB Fusion, ASUS Aura USB, MSI Mystic Light USB, ASRock Polychrome USB, Cooler Master ARGB, ENE & Corsair SMBus RAM, Corsair/Lian Li/NZXT/Razer/Logitech G/SteelSeries controllers, WLED UDP, Thermalright Vision AIO/Case LCDs, NZXT Kraken LCD, and Turing Smart Screen (see `HARDWARE_COMPATIBILITY.md` for exact 6-stage physical validation status per device).
+- **Native Video Playback:** Windows Media Foundation (`MFSourceReader`) for H.264/HEVC MP4 playback with automatic FFmpeg fallback for VP9 WebM and native GIF/image/folder playlists.
+- **Individual Monitor Control, Eye Care & Color Vision Assistance:** Per-monitor brightness, color temperature (`1900K–6500K`), NOAA solar/scheduled Eye Care (OFF by default), and 3-axis × 4-strength Daltonization color-vision correction (`Protanopia`, `Deuteranopia`, `Tritanopia`).
+- **Cooling, System Tray Badges & Game-Aware Profiles:** SuperIO fan curves, toggleable `°C`/`°F` numeric System Tray temp badges, Steam library auto-discovery, `.nlux` shareable theme packs, and 1-click Diagnostic Bundle (`.zip`) export in Settings.
+
+---
+
+## Known Limitations (Current Beta)
+- **Unsigned Beta Installer:** Beta builds are currently `NotSigned` (`Art of Style Marketing LLC` Azure Artifact Signing will be provisioned prior to full public launch), so Windows SmartScreen may show an "Unknown Publisher" prompt (`More info -> Run anyway`).
+- **Hardware Validation Scope:** Protocol implementations outside our test bench are tracked honestly at Stage 1 in `HARDWARE_COMPATIBILITY.md` until physically verified by testers.
+- **WebM / VP9 Playback:** Stock Windows environments without the Microsoft VP9 Video Extension automatically fall back to `ffmpeg.exe` for `.webm` files; `.mp4` (H.264/HEVC), `.gif`, `.png`, and `.jpg` work natively.
