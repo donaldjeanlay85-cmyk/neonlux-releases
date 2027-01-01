@@ -5,6 +5,29 @@ Beta testers: check the version shown in the top-left of NeonLux (or in Windows 
 
 ---
 
+## [0.9.9] — 2027-01-01
+
+### Added
+- **NZXT `1E71:2010` (RGB & Fan Controller) & `1E71:2007` (Kraken X3 RGB) Support (Stage 1 — Awaiting Physical Isolation Verification):** Added both PIDs to the HUE 2 lighting-only driver (`src/rgb/nzxt_razer.rs`, never sends fan/pump speed commands) and upgraded NZXT discovery (`probe_all`) to open multiple NZXT USB controllers simultaneously keyed by device instance path rather than display name.
+- **Per-Subsystem Rescan Tracking & Structured Hardware Discovery Log:** Clicking **Rescan Hardware** now tracks real per-engine completion (`RGB`, `LCD`, `Cooling`, `Display` with elapsed ms and explicit 10-second timeout reporting) instead of showing a permanent `"Rescanning..."` message. Added a collapsible **Hardware Discovery Log** in **Devices** (plus `--probe` and Diagnostic Bundle `.zip`) clearly distinguishing `[CONNECTED]`, `[YIELDED TO CAM]`, `[OPEN ERROR]`, and `[UNSUPPORTED PID]` across known RGB USB vendors.
+- **Read-Only NZXT CAM Palette Importer & CAM Coexistence Yield:** Added an optional **Import NZXT CAM Palette (Read-Only)** drawer in **Themes** that parses CAM's `lightingController.json` (`activeProfileId`, `profiles[].channelSettings[]`, preserving `deviceUniqueId + channelName`) without ever editing CAM files or touching fan/pump settings, plus a **"Yield NZXT USB devices to NZXT CAM"** toggle so CAM can remain the sole NZXT writer while NeonLux mirrors those colors onto ASUS, Corsair, Gigabyte, or other devices.
+
+### Fixed
+- **System Tray Left-Click Window Flash:** Disabled `tray-icon`'s default `menu_on_left_click` (which previously fired the popup menu simultaneously with restoring the window), added a 250 ms click debounce, and used a Win32 `HWND_TOPMOST -> HWND_NOTOPMOST` foreground pulse so left-clicking the tray icon reliably opens and keeps NeonLux in front while right-clicking opens the tray menu.
+
+### Reliability & External Beta Validation
+- **18.9-Hour Continuous Soak (`v0.9.8`):** `1,127` samples, **`0` anomalies** — GUI Private `175.47 -> 149.19 MB` (max `181.76 MB`), Handles `730 -> 678`, Service Private `8.45 -> 8.69 MB`.
+- **External Beta Tester Confirmation:** **ASUS Aura Gen 1** and **Corsair SMBus RGB RAM (4 DIMMs)** confirmed detected and active on an external Windows test system.
+
+---
+
+## [0.9.8] — 2026-12-30
+
+### Fixed
+- **System Tray "Open NeonLux" / Left-Click Not Restoring Window:** Fixed a Windows `eframe` issue where hiding the window to the System Tray paused repaint ticks so tray open/quit flags never woke the UI, and where rapid tray hover/move events could bury click events. The tray thread now drains all queued tray/menu events immediately, wakes the hidden NeonLux window natively via Win32 (`ShowWindow` / `BringWindowToTop` / `SetForegroundWindow`), and triggers an explicit `egui` repaint & focus so both **Open NeonLux**, left-click restore, and **Quit NeonLux** respond instantly from the tray.
+
+---
+
 ## [0.9.7] — 2026-12-30
 
 ### Fixed
