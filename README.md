@@ -1,6 +1,6 @@
 # NeonLux — PC Hardware & Display Control Suite
 
-**Latest Release:** **v0.9.7 (Beta)** · [View Full Changelog](CHANGELOG.md)  
+**Latest Release:** **v0.9.9 (Beta)** · [View Full Changelog](CHANGELOG.md)  
 **Publisher:** Art of Style Marketing LLC  
 **Platform:** Windows 10 / 11 (x64, zero Visual C++ Redistributable required)
 
@@ -11,9 +11,9 @@ NeonLux is a lightweight, native Rust Windows utility combining:
 - **Per-Monitor Display & Eye Care** (independent Blue Light Filter, NOAA Solar Auto, DDC/CI backlight, and 3-axis × 4-level Color Vision Assistance — off by default)
 - **Game-Aware Profiles** with local Steam library discovery
 
-## Latest Download (v0.9.7)
+## Latest Download (v0.9.9)
 - **Releases Page:** https://github.com/donaldjeanlay85-cmyk/neonlux-releases/releases/latest
-- **Direct Installer:** https://github.com/donaldjeanlay85-cmyk/neonlux-releases/releases/latest/download/NeonLux-Setup-0.9.7-x64.exe
+- **Direct Installer:** https://github.com/donaldjeanlay85-cmyk/neonlux-releases/releases/latest/download/NeonLux-Setup-0.9.9-x64.exe
 - **What's New / Bug Fixes:** [CHANGELOG.md](CHANGELOG.md)
 
 ## Beta Testing Notes
